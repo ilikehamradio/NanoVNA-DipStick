@@ -1,0 +1,37 @@
+# Keep this fork's main branch up to date with HamRadioDude/NanoVNA-DipStick.
+# Runs hourly and on demand (Actions tab -> Sync upstream -> Run workflow).
+#
+# Uses GitHub's merge-upstream API: fast-forwards when possible, otherwise
+# creates a merge commit. If upstream conflicts with local changes the run
+# fails (GitHub emails you) and you merge by hand:
+#   git fetch upstream && git merge upstream/main && git push
+#
+# GITHUB_TOKEN is not allowed to change files under .github/workflows, so a
+# sync that brings in upstream workflow edits fails with it. To handle those,
+# add a repo secret SYNC_TOKEN: a fine-grained PAT for this repo with
+# Contents + Workflows read/write.
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge upstream into main
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/merge-upstream" \
+            -f branch=main \
+            --jq '"\(.merge_type): \(.message)"' | tee -a "$GITHUB_STEP_SUMMARY"
