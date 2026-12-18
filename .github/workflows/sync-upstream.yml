@@ -1,4 +1,4 @@
-# Keep this fork's main branch up to date with HamRadioDude/NanoVNA-DipStick.
+# Keep this fork's master branch up to date with HamRadioDude/NanoVNA-DipStick.
 # Runs hourly and on demand (Actions tab -> Sync upstream -> Run workflow).
 #
 # Uses GitHub's merge-upstream API: fast-forwards when possible, otherwise
@@ -28,10 +28,10 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Merge upstream into main
+      - name: Merge upstream into master
         env:
           GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
         run: |
           gh api -X POST "repos/${{ github.repository }}/merge-upstream" \
-            -f branch=main \
+            -f branch=master \
             --jq '"\(.merge_type): \(.message)"' | tee -a "$GITHUB_STEP_SUMMARY"
